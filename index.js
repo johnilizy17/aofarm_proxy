@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import { generateWalletAccount } from './wallet/generate.js';
 
 dotenv.config();
 
@@ -91,6 +92,9 @@ const proxyRequest = async (req, res) => {
     });
   }
 };
+
+// Wallet - generate virtual account via Polaris then save to worker
+app.post('/wallet/generate', generateWalletAccount);
 
 // Catch all proxy routes
 app.all('/*', proxyRequest);
