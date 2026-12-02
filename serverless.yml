@@ -1,0 +1,50 @@
+service: aofarm-proxy
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  timeout: 29
+  memorySize: 512
+  environment:
+    WORKER_API_URL: ${env:WORKER_API_URL, 'https://oafarm.aofarm-tech.workers.dev/api/v1'}
+    ALLOWED_ORIGINS: ${env:ALLOWED_ORIGINS, '*'}
+  
+  # API Gateway configuration
+  apiGateway:
+    shouldStartNameWithService: true
+    minimumCompressionSize: 1024
+  
+  # IAM Role Statements
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource: '*'
+
+functions:
+  app:
+    handler: lambda.handler
+    events:
+      - http:
+          path: /
+          method: ANY
+          cors: true
+      - http:
+          path: /{proxy+}
+          method: ANY
+          cors: true
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3000

@@ -1,0 +1,57 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Aofarm Proxy API
+
+Globals:
+  Function:
+    Timeout: 29
+    MemorySize: 512
+    Runtime: nodejs18.x
+    Environment:
+      Variables:
+        WORKER_API_URL: 'https://oafarm.aofarm-tech.workers.dev/api/v1'
+        ALLOWED_ORIGINS: '*'
+
+Parameters:
+  WorkerApiUrl:
+    Type: String
+    Default: 'https://oafarm.aofarm-tech.workers.dev/api/v1'
+    Description: The Cloudflare Worker API URL to proxy to
+  
+  AllowedOrigins:
+    Type: String
+    Default: '*'
+    Description: Comma-separated list of allowed CORS origins
+
+Resources:
+  AofarmProxyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: aofarm-proxy
+      CodeUri: ./
+      Handler: lambda.handler
+      Description: Proxy for Aofarm Worker API
+      Environment:
+        Variables:
+          WORKER_API_URL: !Ref WorkerApiUrl
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+      Events:
+        ProxyApiRoot:
+          Type: Api
+          Properties:
+            Path: /
+            Method: ANY
+        ProxyApiGreedy:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+Outputs:
+  AofarmProxyApi:
+    Description: API Gateway endpoint URL
+    Value: !Sub 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/'
+  
+  AofarmProxyFunction:
+    Description: Aofarm Proxy Lambda Function ARN
+    Value: !GetAtt AofarmProxyFunction.Arn

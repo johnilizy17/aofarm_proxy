@@ -6,7 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "pm2:start": "pm2 start ecosystem.config.js",
+    "pm2:stop": "pm2 stop aofarm-proxy",
+    "pm2:restart": "pm2 restart aofarm-proxy",
+    "pm2:logs": "pm2 logs aofarm-proxy",
+    "pm2:status": "pm2 status"
   },
   "dependencies": {
     "express": "^4.18.2",
@@ -15,6 +20,9 @@
     "dotenv": "^16.3.1",
     "helmet": "^7.1.0",
     "express-rate-limit": "^7.1.5"
+  },
+  "devDependencies": {
+    "pm2": "^5.3.0"
   },
   "engines": {
     "node": ">=18.0.0"
