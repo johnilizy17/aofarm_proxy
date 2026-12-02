@@ -107,12 +107,12 @@ export const generateWalletAccount = async (req, res) => {
       timeout: 25000,
     });
 
-    if (polarisRes.data.status !== 'Successful') {
+    if (polarisRes.data.status !== 'Successful' && polarisRes.data.provider_response_code !== '0' && polarisRes.data.data?.provider_response_code !== '0') {
       console.error('[POLARIS] Failed:', polarisRes.data);
       return res.status(400).json({ message: polarisRes.data.message || 'Could not create account' });
     }
 
-    const account = polarisRes.data.data;
+    const account = polarisRes.data.data.provider_response || polarisRes.data.data;
 
     console.log(`[POLARIS] Account created: ${account.account_number} at ${account.bank_name}`);
 
