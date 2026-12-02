@@ -10,7 +10,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const WORKER_API_URL = process.env.WORKER_API_URL || 'https://oafarm.aofarm-tech.workers.dev/api/v1';
+const WORKER_API_URL = process.env.WORKER_API_URL || 'https://oafarm4.aofarm-tech.workers.dev/api/v1';
 
 // Middleware
 app.use(helmet());
