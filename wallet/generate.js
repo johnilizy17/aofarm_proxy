@@ -6,6 +6,14 @@ const BANK_API = process.env.BANK_API;
 const BANK_API_KEY = process.env.BANK_API_KEY;
 const BANK_SECRET_KEY = process.env.BANK_SECRET_KEY;
 
+// Log config on startup (without exposing secret values)
+console.log('[wallet/generate] Config check:', {
+  WORKER_API_URL,
+  BANK_API: BANK_API || '❌ NOT SET',
+  BANK_API_KEY: BANK_API_KEY ? '✅ SET' : '❌ NOT SET',
+  BANK_SECRET_KEY: BANK_SECRET_KEY ? '✅ SET' : '❌ NOT SET',
+});
+
 // Generate a unique 12-character reference
 function generateUniqueChars() {
   const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -29,6 +37,18 @@ export const generateWalletAccount = async (req, res) => {
 
   if (!name || !email) {
     return res.status(400).json({ message: 'name and email are required' });
+  }
+
+  // Guard: ensure bank env vars are configured
+  if (!BANK_API || !BANK_API_KEY || !BANK_SECRET_KEY) {
+    console.error('[wallet/generate] Missing env vars:', {
+      BANK_API: BANK_API || 'NOT SET',
+      BANK_API_KEY: BANK_API_KEY ? 'SET' : 'NOT SET',
+      BANK_SECRET_KEY: BANK_SECRET_KEY ? 'SET' : 'NOT SET',
+    });
+    return res.status(500).json({ 
+      message: 'Bank API not configured. Set BANK_API, BANK_API_KEY, BANK_SECRET_KEY in .env' 
+    });
   }
 
   const authHeader = req.headers.authorization;
