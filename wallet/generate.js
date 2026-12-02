@@ -36,7 +36,7 @@ export const generateWalletAccount = async (req, res) => {
     pss_balance,
     payout,
   } = req.body;
-  const WORKER_API_URL = process.env.WORKER_API_URL || DEFAULT_WORKER_API_URL;
+  const WORKER_API_URL = DEFAULT_WORKER_API_URL;
 
   if (!name || !email) {
     return res.status(400).json({ message: 'name and email are required' });
