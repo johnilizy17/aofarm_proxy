@@ -94,7 +94,7 @@ const proxyRequest = async (req, res) => {
 };
 
 // Wallet - generate virtual account via Polaris then save to worker
-app.post('/wallet/generate', generateWalletAccount);
+app.post('/api/wallet/generate', generateWalletAccount);
 
 // Catch all proxy routes
 app.all('/*', proxyRequest);
