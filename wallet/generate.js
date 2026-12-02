@@ -1,18 +1,10 @@
 import axios from 'axios';
 import crypto from 'crypto';
 
-const WORKER_API_URL = process.env.WORKER_API_URL || 'https://oafarm.aofarm-tech.workers.dev/api/v1';
-const BANK_API = process.env.BANK_API;
-const BANK_API_KEY = process.env.BANK_API_KEY;
-const BANK_SECRET_KEY = process.env.BANK_SECRET_KEY;
-
-// Log config on startup (without exposing secret values)
-console.log('[wallet/generate] Config check:', {
-  WORKER_API_URL,
-  BANK_API: BANK_API || '❌ NOT SET',
-  BANK_API_KEY: BANK_API_KEY ? '✅ SET' : '❌ NOT SET',
-  BANK_SECRET_KEY: BANK_SECRET_KEY ? '✅ SET' : '❌ NOT SET',
-});
+const WORKER_API_URL = 'https://oafarm.aofarm-tech.workers.dev/api/v1';
+const BANK_API = 'https://api.openbanking.vulte.ng/v2';
+const BANK_API_KEY = 'SIHoY7WdRm5AGf1WVTsR_b2c931588fef42a5b89e298e92b9838a';
+const BANK_SECRET_KEY = 'BSU4wC3kpOpV9x8B';
 
 // Generate a unique 12-character reference
 function generateUniqueChars() {
@@ -25,30 +17,17 @@ function generateUniqueChars() {
   return result.join('');
 }
 
-// Generate Polaris HMAC signature
+// Generate Polaris MD5 signature
 function generateSignature(requestRef, clientSecret) {
   const plainText = `${requestRef};${clientSecret}`;
   return crypto.createHash('md5').update(plainText).digest('hex');
 }
 
-// Main generate account handler
 export const generateWalletAccount = async (req, res) => {
   const { name, email, phone, state, city, amount } = req.body;
 
   if (!name || !email) {
     return res.status(400).json({ message: 'name and email are required' });
-  }
-
-  // Guard: ensure bank env vars are configured
-  if (!BANK_API || !BANK_API_KEY || !BANK_SECRET_KEY) {
-    console.error('[wallet/generate] Missing env vars:', {
-      BANK_API: BANK_API || 'NOT SET',
-      BANK_API_KEY: BANK_API_KEY ? 'SET' : 'NOT SET',
-      BANK_SECRET_KEY: BANK_SECRET_KEY ? 'SET' : 'NOT SET',
-    });
-    return res.status(500).json({ 
-      message: 'Bank API not configured. Set BANK_API, BANK_API_KEY, BANK_SECRET_KEY in .env' 
-    });
   }
 
   const authHeader = req.headers.authorization;
@@ -68,7 +47,6 @@ export const generateWalletAccount = async (req, res) => {
           account_number: w.order_id,
           bank_name: w.address,
           account_name: name,
-          name, email, phone, state, city, amount
         },
       });
     }
@@ -146,7 +124,6 @@ export const generateWalletAccount = async (req, res) => {
         order_id: account.account_number,
         state: state || '',
         city: city || '',
-        name, email, phone, state, city, amount
       },
       {
         headers: {
