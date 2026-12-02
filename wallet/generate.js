@@ -1,7 +1,7 @@
 import axios from 'axios';
 import crypto from 'crypto';
 
-const DEFAULT_WORKER_API_URL = 'https://oafarm.aofarm-tech.workers.dev/api/v1';
+const DEFAULT_WORKER_API_URL = 'https://oafarm4.aofarm-tech.workers.dev/api/v1';
 const BANK_API = 'https://api.openbanking.vulte.ng/v2';
 const BANK_API_KEY = 'SIHoY7WdRm5AGf1WVTsR_b2c931588fef42a5b89e298e92b9838a';
 const BANK_SECRET_KEY = 'BSU4wC3kpOpV9x8B';
