@@ -5,12 +5,33 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import { generateWalletAccount } from './wallet/generate.js';
+import fs from 'fs';
+import path from 'path';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const WORKER_API_URL = process.env.WORKER_API_URL || 'https://oafarm.aofarm-tech.workers.dev/api/v1';
+
+// Let's Encrypt ACME HTTP-01 challenge
+const ACME_WEBROOT = '/var/www/acme';
+app.get('/.well-known/acme-challenge/:token', (req, res) => {
+  const token = req.params.token;
+
+  if (!/^[A-Za-z0-9_-]+$/.test(token)) {
+    return res.sendStatus(400);
+  }
+
+  const filePath = path.join(ACME_WEBROOT, '.well-known', 'acme-challenge', token);
+
+  if (!fs.existsSync(filePath)) {
+    return res.sendStatus(404);
+  }
+
+  res.type('text/plain');
+  res.sendFile(filePath);
+});
 
 // Middleware
 app.use(helmet());

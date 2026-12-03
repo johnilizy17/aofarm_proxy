@@ -51,13 +51,17 @@ export const generateWalletAccount = async (req, res) => {
       validateStatus: () => true,
     });
 
-    if (existingWallet.status === 200 && existingWallet.data?.data?.order_id) {
-      const w = existingWallet.data.data;
+    if (existingWallet.status === 401 || existingWallet.status === 403 || existingWallet.data?.statusCode === 401) {
+      return res.status(401).json({ message: 'Unauthorized to access wallet' });
+    }
+
+    const existing = existingWallet.data?.data;
+    if (existingWallet.status >= 200 && existingWallet.status < 300 && existing?.order_id) {
       return res.status(200).json({
         message: 'Account Generated',
         data: {
-          account_number: w.order_id,
-          bank_name: w.address,
+          account_number: existing.order_id,
+          bank_name: existing.address,
           account_name: name,
         },
       });
@@ -151,8 +155,30 @@ export const generateWalletAccount = async (req, res) => {
     );
 
     if (saveRes.status !== 200 && saveRes.status !== 201) {
-      console.error('[WORKER] Failed to save wallet:', saveRes.data);
-      return res.status(500).json({ message: 'Account created but failed to save to wallet', data: account });
+      console.error('[WORKER] Failed to save wallet:', saveRes.status, saveRes.data);
+
+      const retry = await axios.get(`${WORKER_API_URL}/wallet`, {
+        headers: { Authorization: authHeader },
+        validateStatus: () => true,
+      });
+      const saved = retry.data?.data;
+      if (retry.status >= 200 && retry.status < 300 && saved?.order_id) {
+        return res.status(201).json({
+          message: 'Account Generated',
+          data: {
+            account_number: saved.order_id,
+            bank_name: saved.address,
+            account_name: name,
+          },
+        });
+      }
+
+      return res.status(500).json({
+        message: 'Account created but failed to save to wallet',
+        worker_status: saveRes.status,
+        worker_error: saveRes.data,
+        data: account,
+      });
     }
 
     return res.status(201).json({
